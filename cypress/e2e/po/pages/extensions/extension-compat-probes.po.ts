@@ -3,7 +3,7 @@ import ComponentPo from '@/cypress/e2e/po/components/component.po';
 import ListRowPo from '@/cypress/e2e/po/components/list-row.po';
 import SortableTablePo from '@/cypress/e2e/po/components/sortable-table.po';
 import ResourceListMastheadPo from '@/cypress/e2e/po/components/ResourceList/resource-list-masthead.po';
-import { MEDIUM_TIMEOUT_OPT } from '@/cypress/support/utils/timeouts';
+import { LONG_TIMEOUT_OPT, MEDIUM_TIMEOUT_OPT } from '@/cypress/support/utils/timeouts';
 
 /**
  * Page objects for the probes the extension compatibility suite's test extension
@@ -40,6 +40,11 @@ export class MachineInventoryListPagePo extends PagePo {
   list() {
     // Built from a selector so each call queries the DOM again
     return new SortableTablePo('[data-testid="sortable-table-list-container"]');
+  }
+
+  /** A resource row by name, queried again on each use. The list groups rows under namespace headers */
+  row(name: string) {
+    return new ListRowPo(() => this.list().rowElementWithName(name, LONG_TIMEOUT_OPT, true));
   }
 
   /** The link the Name cell renders when the row's `detailLocation` resolves */

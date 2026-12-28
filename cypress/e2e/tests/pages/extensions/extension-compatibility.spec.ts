@@ -12,7 +12,6 @@ import { createPodBlueprint } from '@/cypress/e2e/blueprints/explorer/workload-p
 import { LONG_TIMEOUT_OPT, MEDIUM_TIMEOUT_OPT } from '@/cypress/support/utils/timeouts';
 import { qase } from '@/cypress/support/qase';
 import CodeMirrorPo from '@/cypress/e2e/po/components/code-mirror.po';
-import ListRowPo from '@/cypress/e2e/po/components/list-row.po';
 import ProductNavPo from '@/cypress/e2e/po/side-bars/product-side-nav.po';
 import { HeaderPo } from '@/cypress/e2e/po/components/header.po';
 import { MachineInventoryListPagePo, ProdRegProbePo, ResourcesApiProbePo, UseRouteProbePo } from '@/cypress/e2e/po/pages/extensions/extension-compat-probes.po';
@@ -148,7 +147,7 @@ const machineInventoryName = 'ext-compat-mach-inv';
 // Created and removed by the Resources API probes. Named here so `after` can clear them up when a
 // probe fails part way.
 const resourcesApiCmName = 'ext-compat-resources-api-cm';
-const resourcesApiSettingName = 'ext-compat-probe-setting';
+const resourcesApiGlobalRoleName = 'ext-compat-probe-globalrole';
 
 let extensionUrl = '';
 let moduleName = '';
@@ -740,18 +739,10 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       });
     };
 
-    /**
-     * The list filtered to this group's machine inventory (8.3 adds another). Found by position
-     * where the host blanks the Name column - see `noRowNameAssert`.
-     */
-    const machineInventoryRow = (): ListRowPo => {
-      const table = listPage.list();
-
-      table.checkLoadingIndicatorNotVisible();
-      table.filter(machineInventoryName);
-
-      return new ListRowPo(() => (noRowNameAssert ? table.rowElements(LONG_TIMEOUT_OPT).should('have.length', 1).first() : table.rowElementWithName(machineInventoryName, LONG_TIMEOUT_OPT, true)));
-    };
+    // Found by name on every row, 2.15 included: the blank Name column (`noRowNameAssert`) only hits
+    // explorer lists, not this one. Not filtered: this list has advanced filtering, whose hidden
+    // input is the one `SortableTablePo.filter` finds.
+    const machineInventoryRow = () => listPage.row(machineInventoryName);
 
     it('9.1 Extension model reaches the extension manager through the root state', () => {
       navToElementalEntry('Inventory of Machines', spyConsoleError);
@@ -901,7 +892,7 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       // The landing route is the highest weighted page, the custom overview
       visitCompatProduct();
 
-      ['Compat Overview', 'Compat Clusters', 'Compat Group Plain', 'Compat Group Overview', 'Compat Group Default', 'Compat Gated Visible']
+      ['Compat Overview', 'Compat Global Roles', 'Compat Group Plain', 'Compat Group Overview', 'Compat Group Default', 'Compat Gated Visible']
         .forEach((label) => nav.self().should('contain', label));
 
       // `enable: { ifHaveType: <a type that doesn't exist> }`: the entry must not render at all
@@ -910,13 +901,14 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
 
     apiIt('11.2 Resource page with a custom list config', () => {
       visitCompatProduct();
-      nav.navToSideMenuEntryByLabel('Compat Clusters');
+      nav.navToSideMenuEntryByLabel('Compat Global Roles');
 
       const table = new SortableTablePo(STANDARD_LIST);
 
       table.checkLoadingIndicatorNotVisible();
-      // provisioning.cattle.io.cluster only has `local` on the test host
-      assertFilteredRow(table, 'local');
+      // The built-in global roles mean the list is never empty. Every row gets the probe column, so
+      // the first will do.
+      table.rowElements(LONG_TIMEOUT_OPT).should('have.length.greaterThan', 0);
 
       // `listConfig.localHeaders` replaced the default columns
       table.self().find('thead').should('contain', 'ProdReg Probe');
@@ -936,7 +928,8 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       nav.navToSideMenuGroupByLabel('Compat Group Overview');
       expectProbePage('COMPAT GROUP OVERVIEW');
 
-      // `sideMenu.default`: the header opens the named child, not the first
+      // The extension picks this group's default by listing it first, since `sideMenu.default` isn't
+      // implemented. The sibling's marker would show if the header opened the wrong child.
       nav.navToSideMenuGroupByLabel('Compat Group Default');
       expectProbePage('COMPAT GROUP DEFAULT');
     });
@@ -988,7 +981,7 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
     cy.deleteRancherResource('v1', 'elemental.cattle.io.machineinventories', `${ machineInventoryNs }/${ machineInventoryName }`, false);
     // The Resources API probes remove these themselves, unless one failed part way
     cy.deleteRancherResource('v1', 'configmaps', `${ NS }/${ resourcesApiCmName }`, false);
-    cy.deleteRancherResource('v1', 'management.cattle.io.settings', resourcesApiSettingName, false);
+    cy.deleteRancherResource('v1', 'management.cattle.io.globalroles', resourcesApiGlobalRoleName, false);
 
     // Disable developer features and remove the developer-loaded extension
     cy.setUserPreference({ 'plugin-developer': false });

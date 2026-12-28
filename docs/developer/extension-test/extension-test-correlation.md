@@ -65,8 +65,8 @@ probe writes a fixed string, and the spec asserts that string.
 | Resources API `MgmtApi` reads | **10.4** | `find` `server-url`, `findAll`, `findFiltered` (transient `: 1`, page, label selector) | Elemental › Resources API Demo | 2.15+ |
 | Resources API CRUD lifecycles | **10.5** | cluster and management CRUD both end on `v3` | Elemental › Resources API Demo | 2.15+ |
 | Product Registration: new product | **11.1** | landing page `COMPAT OVERVIEW`, nav entries, enable-gated entry absent | `/elementalcompat/c/_/compat-overview` | 2.15+ |
-| Product Registration: resource page | **11.2** | `local` row, custom `ProdReg Probe` column with `PRODREG COLUMN OK` | Elemental Compat › Compat Clusters | 2.15+ |
-| Product Registration: groups | **11.3** | plain group opens its first child, overview group is a route, `sideMenu.default` opens the named child | Elemental Compat | 2.15+ |
+| Product Registration: resource page | **11.2** | global roles list, custom `ProdReg Probe` column with `PRODREG COLUMN OK` | Elemental Compat › Compat Global Roles | 2.15+ |
+| Product Registration: groups | **11.3** | plain group opens its first child, overview group is a route, a group opens the child listed first (`sideMenu.default` is declared but not implemented) | Elemental Compat | 2.15+ |
 | Product Registration: gating, single page, name only | **11.4** | gated page renders, `/elementalcompatsingle`, name only product's header | Elemental Compat, `/elementalcompatsingle`, `/elementalcompatminimal` | 2.15+ |
 | Product Registration: `extendProduct` | **11.5** | extension pages in the explorer and manager side navs | `/c/local/explorer`, `/c/local/manager` | 2.15+ |
 
@@ -126,7 +126,7 @@ spec — the test logic itself is shared across all versions.
 | `skip_about_top` → `skipAboutTop` | 4.4 | 2.10, 2.11, 2.12 |
 | `skip_table_hook` → `skipTableHook` | 6.1 | 2.10–2.13 |
 | `skip_shell_api_tests` → `skipShellApi` | 7.1–7.4 | 2.10–2.13 |
-| `skip_row_name_assert` → `noRowNameAssert` | none: 6.1, 6.2, 9.1–9.3 and 11.2 check the filtered row count instead of the row's name | 2.15 |
+| `skip_row_name_assert` → `noRowNameAssert` | none: 6.1 and 6.2 check the filtered row count instead of the row's name | 2.15 |
 
 From 2.17 the rows aren't written in the workflow: each line's flags are its `extension-compat.skip`
 block in `branches-metadata.json`, named without the `skip_` prefix and with hyphens (e.g.
