@@ -63,9 +63,9 @@ probe writes a fixed string, and the spec asserts that string.
 | Resources API `ClusterApi` reads | **10.2** | `find`, `findAll` (± options), `findFiltered` (transient `: 1`, page, label selector) exact results | Elemental › Resources API Demo | 2.15+ |
 | Resources API `ClusterApi` writes | **10.3** | create `ext-compat-resources-api-cm`, update `v2`, replace `v3`, delete `true` | Elemental › Resources API Demo | 2.15+ |
 | Resources API `MgmtApi` reads | **10.4** | `find` `server-url`, `findAll`, `findFiltered` (transient `: 1`, page, label selector) | Elemental › Resources API Demo | 2.15+ |
-| Resources API CRUD lifecycles | **10.5** | cluster and management CRUD both end on `v3` | Elemental › Resources API Demo | 2.15+ |
+| Resources API CRUD lifecycles | **10.5** | cluster (configmap) and management (secret) CRUD both end on `v3`. The management one uses a built-in type because 2.15's `update` can't patch custom resources (fixed in 2.16, #19331) | Elemental › Resources API Demo | 2.15+ |
 | Product Registration: new product | **11.1** | landing page `COMPAT OVERVIEW`, nav entries, enable-gated entry absent | `/elementalcompat/c/_/compat-overview` | 2.15+ |
-| Product Registration: resource page | **11.2** | global roles list, custom `ProdReg Probe` column with `PRODREG COLUMN OK` | Elemental Compat › Compat Global Roles | 2.15+ |
+| Product Registration: resource page | **11.2** | node drivers list, custom `ProdReg Probe` column with `PRODREG COLUMN OK` | Elemental Compat › Compat Node Drivers | 2.15+ |
 | Product Registration: groups | **11.3** | plain group opens its first child, overview group is a route, a group opens the child listed first (`sideMenu.default` is declared but not implemented) | Elemental Compat | 2.15+ |
 | Product Registration: gating, single page, name only | **11.4** | gated page renders, `/elementalcompatsingle`, name only product's header | Elemental Compat, `/elementalcompatsingle`, `/elementalcompatminimal` | 2.15+ |
 | Product Registration: `extendProduct` | **11.5** | extension pages in the explorer and manager side navs | `/c/local/explorer`, `/c/local/manager` | 2.15+ |

@@ -147,7 +147,7 @@ const machineInventoryName = 'ext-compat-mach-inv';
 // Created and removed by the Resources API probes. Named here so `after` can clear them up when a
 // probe fails part way.
 const resourcesApiCmName = 'ext-compat-resources-api-cm';
-const resourcesApiGlobalRoleName = 'ext-compat-probe-globalrole';
+const resourcesApiSecretName = 'ext-compat-probe-secret';
 
 let extensionUrl = '';
 let moduleName = '';
@@ -705,6 +705,10 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
         return;
       }
 
+      // Hosts without server-side pagination (2.11) filter this list by the namespace picker in the
+      // browser, and the default "only user namespaces" leaves `fleet-default` out. The product
+      // hides the picker, so set it through the preference.
+      cy.updateNamespaceFilter(CLUSTER_ID, 'none', `{"${ CLUSTER_ID }":["all"]}`);
       cy.deleteRancherResource('v1', MACHINE_INVENTORIES, machineInventoryId, false);
       cy.waitForRancherResource('v1', MACHINE_INVENTORIES, machineInventoryId, (resp: any) => resp.status === 404, 20, { failOnStatusCode: false });
       cy.createRancherResource('v1', MACHINE_INVENTORIES, {
@@ -786,6 +790,10 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       openRowActionMenu(listPage.list());
 
       expectNoConsoleError(/useRoute|__vueRouter/);
+    });
+
+    after(() => {
+      cy.updateNamespaceFilter(CLUSTER_ID, 'none', `{"${ CLUSTER_ID }":["all://user"]}`);
     });
   });
 
@@ -892,7 +900,7 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       // The landing route is the highest weighted page, the custom overview
       visitCompatProduct();
 
-      ['Compat Overview', 'Compat Global Roles', 'Compat Group Plain', 'Compat Group Overview', 'Compat Group Default', 'Compat Gated Visible']
+      ['Compat Overview', 'Compat Node Drivers', 'Compat Group Plain', 'Compat Group Overview', 'Compat Group Default', 'Compat Gated Visible']
         .forEach((label) => nav.self().should('contain', label));
 
       // `enable: { ifHaveType: <a type that doesn't exist> }`: the entry must not render at all
@@ -901,12 +909,12 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
 
     apiIt('11.2 Resource page with a custom list config', () => {
       visitCompatProduct();
-      nav.navToSideMenuEntryByLabel('Compat Global Roles');
+      nav.navToSideMenuEntryByLabel('Compat Node Drivers');
 
       const table = new SortableTablePo(STANDARD_LIST);
 
       table.checkLoadingIndicatorNotVisible();
-      // The built-in global roles mean the list is never empty. Every row gets the probe column, so
+      // The built-in node drivers mean the list is never empty. Every row gets the probe column, so
       // the first will do.
       table.rowElements(LONG_TIMEOUT_OPT).should('have.length.greaterThan', 0);
 
@@ -981,7 +989,7 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
     cy.deleteRancherResource('v1', 'elemental.cattle.io.machineinventories', `${ machineInventoryNs }/${ machineInventoryName }`, false);
     // The Resources API probes remove these themselves, unless one failed part way
     cy.deleteRancherResource('v1', 'configmaps', `${ NS }/${ resourcesApiCmName }`, false);
-    cy.deleteRancherResource('v1', 'management.cattle.io.globalroles', resourcesApiGlobalRoleName, false);
+    cy.deleteRancherResource('v1', 'secrets', `${ NS }/${ resourcesApiSecretName }`, false);
 
     // Disable developer features and remove the developer-loaded extension
     cy.setUserPreference({ 'plugin-developer': false });
