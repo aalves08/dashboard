@@ -56,17 +56,17 @@ probe writes a fixed string, and the spec asserts that string.
 | Covers | Spec test | Key assertion | Page / route | Runs on |
 |---|---|---|---|---|
 | #18635 extension-bundled `useRoute()` | **4.1** (second panel) | `extension-use-route-probe` contains `USE ROUTE OK` | Apps › Repositories list | all |
-| #18633 models reach the manager through the root state | **9.1** | row `ext-compat-mach-inv` has a detail link, `MODEL EXTENSION OK` (2.10: `MODEL EXTENSION MISSING`), `PLUGIN VALIDATOR OK`; no `getPlugins`/`getDynamic`/`getValidator` console error | Elemental › Inventory of Machines | all |
-| #18634 cold load of an extension list | **9.2** | full page load onto the list: row and masthead title render; no `getPlugins` console error | `/elemental/c/local/elemental.cattle.io.machineinventory` | all |
-| #18635 `ActionMenuShell` in an extension list | **9.3** | row action menu opens with items; no `useRoute`/`__vueRouter` console error | Elemental › Inventory of Machines | 2.11+ |
+| #18633 models reach the manager through the root state | **9.1** | row `ext-compat-mach-inv` has a detail link, `MODEL EXTENSION OK` (2.10: `MODEL EXTENSION MISSING`), `PLUGIN VALIDATOR OK`; no `getPlugins`/`getDynamic`/`getValidator` console error | Elemental › Inventory of Machines | all but 2.11 |
+| #18634 cold load of an extension list | **9.2** | full page load onto the list: row and masthead title render; no `getPlugins` console error | `/elemental/c/local/elemental.cattle.io.machineinventory` | all but 2.11 |
+| #18635 `ActionMenuShell` in an extension list | **9.3** | row action menu opens with items; no `useRoute`/`__vueRouter` console error | Elemental › Inventory of Machines | 2.12+ |
 | Resources API availability | **10.1** | `RESOURCES API AVAILABLE (host …)` from 2.15; below it `RESOURCES API UNAVAILABLE (host …)`, and a probe reports the same | Elemental › Resources API Demo | all |
 | Resources API `ClusterApi` reads | **10.2** | `find`, `findAll` (± options), `findFiltered` (transient `: 1`, page, label selector) exact results | Elemental › Resources API Demo | 2.15+ |
 | Resources API `ClusterApi` writes | **10.3** | create `ext-compat-resources-api-cm`, update `v2`, replace `v3`, delete `true` | Elemental › Resources API Demo | 2.15+ |
 | Resources API `MgmtApi` reads | **10.4** | `find` `server-url`, `findAll`, `findFiltered` (transient `: 1`, page, label selector) | Elemental › Resources API Demo | 2.15+ |
 | Resources API CRUD lifecycles | **10.5** | cluster (configmap) and management (secret) CRUD both end on `v3`. The management one uses a built-in type because 2.15's `update` can't patch custom resources (fixed in 2.16, #19331) | Elemental › Resources API Demo | 2.15+ |
-| Product Registration: new product | **11.1** | landing page `COMPAT OVERVIEW`, nav entries, enable-gated entry absent | `/elementalcompat/c/_/compat-overview` | 2.15+ |
+| Product Registration: new product | **11.1** | the product's menu entry lands on `/elementalcompat/c/_/compat-overview` (`COMPAT OVERVIEW`), the highest weighted page, which the extension lists last; nav entries; enable-gated entry absent | Home › Elemental Compat (global menu) | 2.15+ |
 | Product Registration: resource page | **11.2** | node drivers list, custom `ProdReg Probe` column with `PRODREG COLUMN OK` | Elemental Compat › Compat Node Drivers | 2.15+ |
-| Product Registration: groups | **11.3** | plain group opens its first child, overview group is a route, a group opens the child listed first (`sideMenu.default` is declared but not implemented) | Elemental Compat | 2.15+ |
+| Product Registration: groups | **11.3** | plain group opens its first child, overview group is a route | Elemental Compat | 2.15+ |
 | Product Registration: gating, single page, name only | **11.4** | gated page renders, `/elementalcompatsingle`, name only product's header | Elemental Compat, `/elementalcompatsingle`, `/elementalcompatminimal` | 2.15+ |
 | Product Registration: `extendProduct` | **11.5** | extension pages in the explorer and manager side navs | `/c/local/explorer`, `/c/local/manager` | 2.15+ |
 
@@ -104,13 +104,13 @@ that a list came back, so they prove the label selector call resolves without an
 | 8.1 Elemental setup | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 8.2 Elemental create (form) | ⊘ | ⊘ | ⊘ | ⊘ | ✓ | ✓ |
 | 8.3 Elemental create (YAML) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 9.1 Model reaches the manager | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 9.2 Cold load of an extension list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 9.3 Extension list row action menu | ⊘ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 9.1 Model reaches the manager | ✓ | ⊘ | ✓ | ✓ | ✓ | ✓ |
+| 9.2 Cold load of an extension list | ✓ | ⊘ | ✓ | ✓ | ✓ | ✓ |
+| 9.3 Extension list row action menu | ⊘ | ⊘ | ✓ | ✓ | ✓ | ✓ |
 | 10.1 Resources API availability | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 10.2–10.5 Resources API calls | ⊘ | ⊘ | ⊘ | ⊘ | ⊘ | ✓ |
 | 11.1–11.5 Product Registration API | ⊘ | ⊘ | ⊘ | ⊘ | ⊘ | ✓ |
-| **Total run / skipped** | **14 / 24** | **17 / 21** | **17 / 21** | **23 / 15** | **29 / 9** | **37 / 1** |
+| **Total run / skipped** | **14 / 24** | **14 / 24** | **17 / 21** | **23 / 15** | **29 / 9** | **37 / 1** |
 
 ## How version differences are expressed
 
@@ -144,6 +144,7 @@ Boolean-ish `CYPRESS_*` env values are read with an `isSkip()` helper because Cy
 | `OLD_ACTION_MENU` | 2.10 | skip 3.1, 4.3 and 9.3 (2.10's sortable-table row action menu is a different older component) |
 | `NO_2_15_EXTENSION_APIS` | 2.10–2.14 | 10.1 expects `RESOURCES API UNAVAILABLE`; skip 10.2–10.5 and 11.1–11.5 (Resources API and Product Registration API are 2.15+). A version list rather than a flag because every line from 2.15 on has them |
 | `NO_MODEL_EXTENSION` | 2.10 | 9.1 expects `MODEL EXTENSION MISSING` (no `addModelExtension` before 2.11; the workflow makes the extension's call a no-op) |
+| `NO_EXTENSION_LIST_ROWS` | 2.11 | skip group 9 (the extension's machine inventory list never shows its rows there; 2.11 is close to end of life) |
 | `RANCHER_VERSION === '2.10'` | 2.10 | click "Developer Load" by visible text (older menu isn't tagged `[dropdown-menu-item]`) |
 
 ## Notes on skipped coverage
