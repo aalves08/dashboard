@@ -56,9 +56,9 @@ probe writes a fixed string, and the spec asserts that string.
 | Covers | Spec test | Key assertion | Page / route | Runs on |
 |---|---|---|---|---|
 | #18635 extension-bundled `useRoute()` | **4.1** (second panel) | `extension-use-route-probe` contains `USE ROUTE OK` | Apps › Repositories list | all |
-| #18633 models reach the manager through the root state | **9.1** | row `ext-compat-mach-inv` has a detail link, `MODEL EXTENSION OK` (2.10: `MODEL EXTENSION MISSING`), `PLUGIN VALIDATOR OK`; no `getPlugins`/`getDynamic`/`getValidator` console error | Elemental › Inventory of Machines | all but 2.11 |
-| #18634 cold load of an extension list | **9.2** | full page load onto the list: row and masthead title render; no `getPlugins` console error | `/elemental/c/local/elemental.cattle.io.machineinventory` | all but 2.11 |
-| #18635 `ActionMenuShell` in an extension list | **9.3** | row action menu opens with items; no `useRoute`/`__vueRouter` console error | Elemental › Inventory of Machines | 2.12+ |
+| #18633 models reach the manager through the root state | **9.1** | row `ext-compat-mach-inv` has a detail link, `MODEL EXTENSION OK`, `PLUGIN VALIDATOR OK`; no `getPlugins`/`getDynamic`/`getValidator` console error | Elemental › Inventory of Machines | 2.14+ |
+| #18634 cold load of an extension list | **9.2** | full page load onto the list: row and masthead title render; no `getPlugins` console error | `/elemental/c/local/elemental.cattle.io.machineinventory` | 2.14+ |
+| #18635 `ActionMenuShell` in an extension list | **9.3** | row action menu opens with items; no `useRoute`/`__vueRouter` console error | Elemental › Inventory of Machines | 2.14+ |
 | Resources API availability | **10.1** | `RESOURCES API AVAILABLE (host …)` from 2.15; below it `RESOURCES API UNAVAILABLE (host …)`, and a probe reports the same | Elemental › Resources API Demo | all |
 | Resources API `ClusterApi` reads | **10.2** | `find`, `findAll` (± options), `findFiltered` (transient `: 1`, page, label selector) exact results | Elemental › Resources API Demo | 2.15+ |
 | Resources API `ClusterApi` writes | **10.3** | create `ext-compat-resources-api-cm`, update `v2`, replace `v3`, delete `true` | Elemental › Resources API Demo | 2.15+ |
@@ -104,13 +104,13 @@ that a list came back, so they prove the label selector call resolves without an
 | 8.1 Elemental setup | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 8.2 Elemental create (form) | ⊘ | ⊘ | ⊘ | ⊘ | ✓ | ✓ |
 | 8.3 Elemental create (YAML) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 9.1 Model reaches the manager | ✓ | ⊘ | ✓ | ✓ | ✓ | ✓ |
-| 9.2 Cold load of an extension list | ✓ | ⊘ | ✓ | ✓ | ✓ | ✓ |
-| 9.3 Extension list row action menu | ⊘ | ⊘ | ✓ | ✓ | ✓ | ✓ |
+| 9.1 Model reaches the manager | ⊘ | ⊘ | ⊘ | ⊘ | ✓ | ✓ |
+| 9.2 Cold load of an extension list | ⊘ | ⊘ | ⊘ | ⊘ | ✓ | ✓ |
+| 9.3 Extension list row action menu | ⊘ | ⊘ | ⊘ | ⊘ | ✓ | ✓ |
 | 10.1 Resources API availability | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 10.2–10.5 Resources API calls | ⊘ | ⊘ | ⊘ | ⊘ | ⊘ | ✓ |
 | 11.1–11.5 Product Registration API | ⊘ | ⊘ | ⊘ | ⊘ | ⊘ | ✓ |
-| **Total run / skipped** | **14 / 24** | **14 / 24** | **17 / 21** | **23 / 15** | **29 / 9** | **37 / 1** |
+| **Total run / skipped** | **12 / 26** | **14 / 24** | **14 / 24** | **20 / 18** | **29 / 9** | **37 / 1** |
 
 ## How version differences are expressed
 
@@ -141,10 +141,9 @@ Boolean-ish `CYPRESS_*` env values are read with an `isSkip()` helper because Cy
 |---|---|---|
 | `LEGACY_DASHBOARD` | 2.10–2.13 | login via the form + validate by URL (older dashboards don't drive `POST /v1-public/login`); skip 8.2 (older elemental create form has a different tabbed layout) |
 | `OLD_DEV_LOAD` | 2.10, 2.11 | idempotent developer-load (delete-then-load), reload banner is optional, switch to Installed tab without the `#installed` URL wait |
-| `OLD_ACTION_MENU` | 2.10 | skip 3.1, 4.3 and 9.3 (2.10's sortable-table row action menu is a different older component) |
+| `OLD_ACTION_MENU` | 2.10 | skip 3.1 and 4.3 (2.10's sortable-table row action menu is a different older component) |
 | `NO_2_15_EXTENSION_APIS` | 2.10–2.14 | 10.1 expects `RESOURCES API UNAVAILABLE`; skip 10.2–10.5 and 11.1–11.5 (Resources API and Product Registration API are 2.15+). A version list rather than a flag because every line from 2.15 on has them |
-| `NO_MODEL_EXTENSION` | 2.10 | 9.1 expects `MODEL EXTENSION MISSING` (no `addModelExtension` before 2.11; the workflow makes the extension's call a no-op) |
-| `NO_EXTENSION_LIST_ROWS` | 2.11 | skip group 9 (the extension's machine inventory list never shows its rows there; 2.11 is close to end of life) |
+| `NO_EXTENSION_LIST_ROWS` | 2.10–2.13 | skip group 9 (the extension's machine inventory list never shows its rows there, [#20229](https://github.com/rancher/dashboard/issues/20229)) |
 | `RANCHER_VERSION === '2.10'` | 2.10 | click "Developer Load" by visible text (older menu isn't tagged `[dropdown-menu-item]`) |
 
 ## Notes on skipped coverage
@@ -156,3 +155,7 @@ Boolean-ish `CYPRESS_*` env values are read with an `isSkip()` helper because Cy
   **8.3 (YAML create)**.
 - **2.10 row action menu (3.1, 4.3)**: `ActionLocation.TABLE` is still covered by **3.2** (bulk
   action) and the masthead/detail-top panels by **4.2** (details view).
+- **Group 9 before 2.14**: #18633 and #18634 only show up on hosts before 2.14, which is where
+  group 9 can't run, because the extension's list shows no rows there
+  ([#20229](https://github.com/rancher/dashboard/issues/20229)). On those hosts only #18635 is
+  covered, through the **4.1** probe. Turn group 9 back on for 2.10–2.13 once #20229 is fixed.

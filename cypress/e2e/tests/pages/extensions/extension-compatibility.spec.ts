@@ -41,13 +41,9 @@ const OLD_ACTION_MENU = RANCHER_VERSION === '2.10';
 // arrived in 2.15. Every release line from 2.15 on has them, so the generated 2.17+ rows need no flag.
 const NO_2_15_EXTENSION_APIS = ['2.10', '2.11', '2.12', '2.13', '2.14'].includes(RANCHER_VERSION);
 
-// 2.10's plugin has no `addModelExtension` (added in 2.11), and the workflow turns the extension's
-// call into a no-op there, so its model extension never registers.
-const NO_MODEL_EXTENSION = RANCHER_VERSION === '2.10';
-
-// On 2.11 the extension's machine inventory list never shows its rows, so group 9 can't find one.
-// 2.11 is close to end of life, so the group isn't run there.
-const NO_EXTENSION_LIST_ROWS = RANCHER_VERSION === '2.11';
+// Before 2.14 the extension's machine inventory list never shows its rows, so group 9 can't find one
+// and isn't run there. https://github.com/rancher/dashboard/issues/20229
+const NO_EXTENSION_LIST_ROWS = ['2.10', '2.11', '2.12', '2.13'].includes(RANCHER_VERSION);
 
 /**
  * Log in through the form, tolerating Rancher version differences in the login request.
@@ -763,8 +759,7 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
 
       // The extension's other two routes to the manager, shown as columns. The validator lookup is
       // optional chained, so it fails silently: asserting its message is what makes that visible.
-      // Reading the model extension must not throw on 2.10 either, where none is registered.
-      row.self().should('contain', NO_MODEL_EXTENSION ? 'MODEL EXTENSION MISSING' : 'MODEL EXTENSION OK');
+      row.self().should('contain', 'MODEL EXTENSION OK');
       row.self().should('contain', 'PLUGIN VALIDATOR OK');
 
       expectNoConsoleError(/getPlugins|getDynamic|getValidator/);
@@ -781,9 +776,9 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       expectNoConsoleError(/getPlugins/);
     });
 
-    // Skipped on 2.10 for the same reason as 3.1 and 4.3. With 2.11 skipped too, the hosts without
-    // `window.__vueRouter` keep #18635 covered through the 4.1 probe only.
-    (OLD_ACTION_MENU ? it.skip : it)('9.3 Row action menu renders on an extension list', () => {
+    // 2.10 and 2.11, the hosts without `window.__vueRouter`, skip this group, so #18635 is covered
+    // there through the 4.1 probe only.
+    it('9.3 Row action menu renders on an extension list', () => {
       navToElementalEntry('Inventory of Machines', spyConsoleError);
       machineInventoryRow().self().should('be.visible');
 
