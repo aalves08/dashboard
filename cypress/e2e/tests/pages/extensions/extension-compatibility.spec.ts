@@ -310,22 +310,14 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
     cy.get(`[data-testid="tab-panel-${ tabName }"], section#${ tabName }`, MEDIUM_TIMEOUT_OPT).should('be.visible').and('contain', 'THIS IS A DEMO TAB');
   };
 
-  /**
-   * Open a table row's action menu, self-healing against the occasional click that doesn't open the
-   * dropdown on a janky runner (the first action button click can be swallowed during a re-render).
-   */
+  /** Open a table row's action menu */
   const openRowActionMenu = (table: SortableTablePo, idx = 0) => {
     const actionBtn = () => table.rowElements().eq(idx).find('[data-testid*="action-button"]');
 
-    // Click again only if the first click was lost. Checking the menu's visibility for that isn't safe:
-    // the menu is open before it's drawn, and a second click then closes it, because the dropdown's
-    // click-outside handler treats its own button as outside. `aria-expanded` changes as it opens.
+    // A closed menu stays in the page for a moment, and a click on a menu button in that time opens
+    // and closes it again straight away. Wait for the last menu to go before opening the next.
+    cy.get('[dropdown-menu-collection]').should('not.exist');
     actionBtn().scrollIntoView().click();
-    actionBtn().then(($btn) => {
-      if ($btn.attr('aria-expanded') !== 'true') {
-        actionBtn().click();
-      }
-    });
     actionBtn().should('have.attr', 'aria-expanded', 'true');
     cy.get('[dropdown-menu-collection]:visible', MEDIUM_TIMEOUT_OPT).should('exist');
 
