@@ -42,7 +42,7 @@ const OLD_ACTION_MENU = RANCHER_VERSION === '2.10';
 const NO_2_15_EXTENSION_APIS = ['2.10', '2.11', '2.12', '2.13', '2.14'].includes(RANCHER_VERSION);
 
 // Before 2.14 the extension's machine inventory list never shows its rows, so group 9 can't find one
-// and isn't run there. https://github.com/rancher/dashboard/issues/20229
+// and isn't run there, and 8.3 doesn't look for its row. https://github.com/rancher/dashboard/issues/20229
 const NO_EXTENSION_LIST_ROWS = ['2.10', '2.11', '2.12', '2.13'].includes(RANCHER_VERSION);
 
 /**
@@ -143,6 +143,7 @@ const svcName = 'ext-compat-svc';
 const podName = 'ext-compat-pod';
 const secretName = 'ext-compat-secret';
 const cmName = 'ext-compat-cm';
+const MACHINE_INVENTORIES = 'elemental.cattle.io.machineinventories';
 // Created by group 9 for the extension's own list
 const machineInventoryNs = 'fleet-default';
 const machineInventoryName = 'ext-compat-mach-inv';
@@ -316,12 +317,16 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
   const openRowActionMenu = (table: SortableTablePo, idx = 0) => {
     const actionBtn = () => table.rowElements().eq(idx).find('[data-testid*="action-button"]');
 
+    // Click again only if the first click was lost. Checking the menu's visibility for that isn't safe:
+    // the menu is open before it's drawn, and a second click then closes it, because the dropdown's
+    // click-outside handler treats its own button as outside. `aria-expanded` changes as it opens.
     actionBtn().scrollIntoView().click();
-    cy.get('body').then(($b) => {
-      if (!$b.find('[dropdown-menu-collection]:visible').length) {
+    actionBtn().then(($btn) => {
+      if ($btn.attr('aria-expanded') !== 'true') {
         actionBtn().click();
       }
     });
+    actionBtn().should('have.attr', 'aria-expanded', 'true');
     cy.get('[dropdown-menu-collection]:visible', MEDIUM_TIMEOUT_OPT).should('exist');
 
     const actionMenu = table.rowActionMenu();
@@ -667,6 +672,14 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
     }));
 
     qase(50523, it('8.3 Elemental EDIT/CREATE YAML Interface', () => {
+      const createdId = `${ machineInventoryNs }/demo-mach-inv-1`;
+
+      // A retry has to start without the inventory an earlier attempt made. Otherwise the create
+      // fails with "already exists", and that error contains the name the list check looks for.
+      cy.deleteRancherResource('v1', MACHINE_INVENTORIES, createdId, false);
+      cy.waitForRancherResource('v1', MACHINE_INVENTORIES, createdId, (resp: any) => resp.status === 404, 20, { failOnStatusCode: false });
+      cy.intercept('POST', `/v1/${ MACHINE_INVENTORIES }`).as('createMachineInventory');
+
       navToElementalEntry('Inventory of Machines');
       cy.contains('Create from YAML', MEDIUM_TIMEOUT_OPT).click();
 
@@ -675,7 +688,13 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
       codeMirror.value().then((value: string) => codeMirror.set(value.replace('#string', 'demo-mach-inv-1')));
 
       cy.contains('button', 'Create').click();
-      cy.contains('demo-mach-inv-1', LONG_TIMEOUT_OPT).should('be.visible');
+      cy.wait('@createMachineInventory', LONG_TIMEOUT_OPT).its('response.statusCode').should('eq', 201);
+
+      // Before 2.14 the extension's list never shows its rows (#20229), so there the create request
+      // is what shows the YAML create worked
+      if (!NO_EXTENSION_LIST_ROWS) {
+        cy.contains('demo-mach-inv-1', LONG_TIMEOUT_OPT).should('be.visible');
+      }
     }));
   });
 
@@ -696,7 +715,6 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
    * group down with it.
    */
   (NO_EXTENSION_LIST_ROWS ? describe.skip : describe)('Test Group 9: Cross-version host/shell contract', () => {
-    const MACHINE_INVENTORIES = 'elemental.cattle.io.machineinventories';
     const machineInventoryId = `${ machineInventoryNs }/${ machineInventoryName }`;
     const listPage = new MachineInventoryListPagePo(CLUSTER_ID);
     let machineInventoryCreated = false;
@@ -980,7 +998,8 @@ describe('Extension Compatibility', { tags: ['@extensionsCompatibility', '@admin
     cy.deleteRancherResource('v1', 'pods', `${ NS }/${ podName }`, false);
     cy.deleteRancherResource('v1', 'secrets', `${ NS }/${ secretName }`, false);
     cy.deleteRancherResource('v1', 'configmaps', `${ NS }/${ cmName }`, false);
-    cy.deleteRancherResource('v1', 'elemental.cattle.io.machineinventories', `${ machineInventoryNs }/${ machineInventoryName }`, false);
+    cy.deleteRancherResource('v1', MACHINE_INVENTORIES, `${ machineInventoryNs }/${ machineInventoryName }`, false);
+    cy.deleteRancherResource('v1', MACHINE_INVENTORIES, `${ machineInventoryNs }/demo-mach-inv-1`, false);
     // The Resources API probes remove these themselves, unless one failed part way
     cy.deleteRancherResource('v1', 'configmaps', `${ NS }/${ resourcesApiCmName }`, false);
     cy.deleteRancherResource('v1', 'secrets', `${ NS }/${ resourcesApiSecretName }`, false);

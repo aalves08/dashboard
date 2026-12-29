@@ -43,7 +43,7 @@ Every PDF case maps 1:1 to a spec test. The spec groups tests by extension-point
 | Shell API — System | **7.4** System API | `Test System API` → `gitCommit`, `isDevBuild`, `isPrereleaseVersion`, `isRancherPrime`, `kubernetesVersion`, `rancherVersion` | Elemental › shell-api-demo | v2.14.0 |
 | Elemental — setup | **8.1** Elemental Extension Setup | Install Elemental Operator → Next → Install → `SUCCESS: helm upgrade` → `OS Management Dashboard` | Elemental › Dashboard | — |
 | Elemental — EDIT/CREATE | **8.2** Elemental EDIT/CREATE Interface | Registration Endpoint → create `demo-reg-endpoint-1` (URL + list row) | Elemental › Registration Endpoint | — |
-| Elemental — EDIT/CREATE YAML | **8.3** Elemental EDIT/CREATE YAML | Inventory of Machines → Create from YAML → `demo-mach-inv-1` | Elemental › Inventory of Machines | — |
+| Elemental — EDIT/CREATE YAML | **8.3** Elemental EDIT/CREATE YAML | Inventory of Machines → Create from YAML → `demo-mach-inv-1` (create request returns 201; list row on 2.14+) | Elemental › Inventory of Machines | — |
 
 > Note: the extension also registers a `TabLocation.OTHER` (`pod-create-id`) which its own source
 > marks `TODO ... NOT WORKING`. It is not in the PDF cases and not implemented in the spec.
@@ -143,7 +143,7 @@ Boolean-ish `CYPRESS_*` env values are read with an `isSkip()` helper because Cy
 | `OLD_DEV_LOAD` | 2.10, 2.11 | idempotent developer-load (delete-then-load), reload banner is optional, switch to Installed tab without the `#installed` URL wait |
 | `OLD_ACTION_MENU` | 2.10 | skip 3.1 and 4.3 (2.10's sortable-table row action menu is a different older component) |
 | `NO_2_15_EXTENSION_APIS` | 2.10–2.14 | 10.1 expects `RESOURCES API UNAVAILABLE`; skip 10.2–10.5 and 11.1–11.5 (Resources API and Product Registration API are 2.15+). A version list rather than a flag because every line from 2.15 on has them |
-| `NO_EXTENSION_LIST_ROWS` | 2.10–2.13 | skip group 9 (the extension's machine inventory list never shows its rows there, [#20229](https://github.com/rancher/dashboard/issues/20229)) |
+| `NO_EXTENSION_LIST_ROWS` | 2.10–2.13 | skip group 9, and 8.3 doesn't look for its row in the list (the extension's machine inventory list never shows its rows there, [#20229](https://github.com/rancher/dashboard/issues/20229)) |
 | `RANCHER_VERSION === '2.10'` | 2.10 | click "Developer Load" by visible text (older menu isn't tagged `[dropdown-menu-item]`) |
 
 ## Notes on skipped coverage
@@ -159,3 +159,5 @@ Boolean-ish `CYPRESS_*` env values are read with an `isSkip()` helper because Cy
   group 9 can't run, because the extension's list shows no rows there
   ([#20229](https://github.com/rancher/dashboard/issues/20229)). On those hosts only #18635 is
   covered, through the **4.1** probe. Turn group 9 back on for 2.10–2.13 once #20229 is fixed.
+- **8.3 list row before 2.14**: for the same reason, 8.3 checks the create request there and only
+  looks for the new row in the list from 2.14.
